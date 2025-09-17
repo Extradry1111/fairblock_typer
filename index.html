@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fairblock Typing Mastery</title>
+
+<style>
+  /* Updated color scheme based on Fairblock branding and blue palette request */
+  :root {
+    --primary-blue: #00aaff; /* Bright Cyan/Blue */
+    --secondary-blue: #0077cc; /* Deeper Blue */
+    --dark-blue-bg: #001a33; /* Very Dark Blue for background */
+    --accent-cyan: #00d4aa; /* Existing Cyan as accent */
+    --light-text: #e0e0e0; /* Light Text */
+    --medium-text: #aaa; /* Medium Text */
+    --error-red: #ff4444; /* Red for errors */
+    --logo-glow: rgba(0, 170, 212, 0.6); /* Glow color for logo */
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+    background: var(--dark-blue-bg); /* Changed background */
+    color: var(--light-text);
+    user-select: none;
+  }
+
+  /* Matrix background */
+  #matrix-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.15;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    padding: 20px;
+    /* Gradient background using blue tones */
+    background: linear-gradient(135deg, rgba(0, 26, 51, 0.9) 0%, rgba(0, 60, 100, 0.8) 50%, rgba(0, 26, 51, 0.9) 100%);
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .logo-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%; /* Ensure it takes full width for centering */
+  }
+
+  .fairblock-logo {
+    width: 100px; /* Slightly larger logo */
+    height: 100px;
+    filter: drop-shadow(0 0 25px var(--logo-glow)); /* Updated glow color */
+    animation: logoFloat 3s ease-in-out infinite;
+    border-radius: 10px; /* Slight rounding */
+  }
+
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(5deg); }
+  }
+
+  h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    /* Gradient using blue tones */
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 50%, #0099ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    /* Updated glow color */
+    text-shadow: 0 0 30px rgba(0, 170, 212, 0.5);
+    animation: glow 3s ease-in-out infinite alternate;
+    letter-spacing: -2px;
+  }
+
+  @keyframes glow {
+    from { 
+      filter: drop-shadow(0 0 20px rgba(0, 170, 212, 0.5));
+      transform: scale(1);
+    }
+    to { 
+      filter: drop-shadow(0 0 30px rgba(0, 150, 255, 0.8)); /* Brighter blue glow */
+      transform: scale(1.02);
+    }
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    color: var(--medium-text); /* Using medium text color */
+    font-weight: 300;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    /* Dark blue gradient for buttons */
+    background: linear-gradient(135deg, var(--dark-blue-bg) 0%, var(--secondary-blue) 100%);
+    border: 2px solid var(--primary-blue); /* Border with primary blue */
+    color: var(--light-text);
+    padding: 12px 24px;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    /* Animated gradient with cyan/light blue */
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 170, 0.2), transparent); /* Using original cyan for hover effect */
+    transition: left 0.5s;
+  }
+
+  button:hover::before {
+    left: 100%;
+  }
+
+  button.selected, button:hover {
+    /* Bright blue gradient for selected/hover buttons */
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #0099ff 100%);
+    color: #000; /* Black text on hover for contrast */
+    box-shadow: 0 0 25px rgba(0, 170, 212, 0.6); /* Blue shadow */
+    transform: translateY(-2px);
+  }
+
+  #start-btn {
+    /* Darker blue gradient for start button */
+    background: linear-gradient(135deg, var(--secondary-blue) 0%, #0050a0 100%);
+    border-color: var(--primary-blue);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  #start-btn:hover {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #00cfff 100%); /* Brighter blue */
+    color: #000;
+    box-shadow: 0 0 25px rgba(0, 200, 255, 0.6); /* Brighter blue shadow */
+  }
+
+  /* Game Area */
+  .game-container {
+    width: 100%;
+    max-width: 1000px;
+    position: relative;
+  }
+
+  /* Progress Bar */
+  .progress-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(0, 40, 80, 0.3); /* Dark blue background */
+    border-radius: 4px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 170, 212, 0.2); /* Cyan border */
+  }
+
+  .progress-bar {
+    height: 100%;
+    /* Blue gradient for progress */
+    background: linear-gradient(90deg, var(--primary-blue) 0%, #00cfff 100%);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 170, 212, 0.5); /* Cyan shadow */
+  }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* Dark blue background */
+    background: rgba(0, 26, 51, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 170, 212, 0.3); /* Cyan border */
+    border-radius: 12px;
+    padding: 15px 25px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .stat-label {
+    color: var(--medium-text); /* Medium text color */
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stat-value {
+    color: var(--primary-blue); /* Primary blue for values */
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .combo-indicator {
+    color: #00ffff; /* Cyan for combo */
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* Typing Area */
+  .typing-area {
+    /* Dark blue background */
+    background: rgba(0, 26, 51, 0.9);
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(0, 170, 212, 0.3); /* Cyan border */
+    border-radius: 16px;
+    padding: 30px;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    height: 200px;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--light-text);
+    outline: none;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0, 170, 212, 0.1); /* Cyan shadow */
+  }
+
+  .typing-area:focus {
+    border-color: var(--primary-blue); /* Primary blue border on focus */
+    box-shadow: 0 0 30px rgba(0, 170, 212, 0.3); /* Cyan shadow on focus */
+  }
+
+  .word { 
+    white-space: nowrap; 
+    position: relative;
+  }
+
+  .char { 
+    display: inline-block; 
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .correct { 
+    color: var(--primary-blue); /* Primary blue for correct chars */
+    text-shadow: 0 0 8px rgba(0, 170, 212, 0.6); /* Cyan shadow */
+  }
+
+  .incorrect { 
+    color: var(--error-red); /* Red for errors */
+    text-shadow: 0 0 8px rgba(255, 68, 68, 0.6);
+    animation: shake 0.3s ease-in-out;
+  }
+
+  .current { 
+    color: #000; 
+    /* Blue gradient for current char */
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #00cfff 100%);
+    text-shadow: none;
+    animation: currentChar 1.2s ease-in-out infinite alternate;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+  }
+
+  @keyframes currentChar {
+    from { 
+      background: linear-gradient(135deg, var(--primary-blue) 0%, #00cfff 100%);
+      transform: scale(1);
+    }
+    to { 
+      background: linear-gradient(135deg, #00cfff 0%, #00ffff 100%); /* Brighter cyan */
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+
+  /* Results Modal */
+  .results-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8); /* Black overlay background */
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .results {
+    /* Dark blue gradient for modal */
+    background: linear-gradient(135deg, rgba(0, 26, 51, 0.95) 0%, rgba(0, 40, 80, 0.95) 100%);
+    backdrop-filter: blur(20px);
+    border: 2px solid var(--primary-blue); /* Primary blue border */
+    border-radius: 20px;
+    padding: 40px;
+    color: var(--light-text);
+    font-size: 1.2rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 170, 212, 0.4); /* Cyan shadow */
+    animation: modalSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 450px;
+    max-width: 90vw;
+    position: relative;
+  }
+
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-50px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .results h2 {
+    color: var(--primary-blue); /* Primary blue for title */
+    margin-bottom: 30px;
+    font-size: 2.2rem;
+    text-shadow: 0 0 20px rgba(0, 170, 212, 0.5); /* Cyan shadow */
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin: 30px 0;
+  }
+
+  .result-item {
+    text-align: center;
+    background: rgba(0, 0, 0, 0.3); /* Slightly transparent black background */
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 170, 212, 0.2); /* Cyan border */
+  }
+
+  .result-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-blue); /* Primary blue for values */
+    margin-bottom: 8px;
+    text-shadow: 0 0 15px rgba(0, 170, 212, 0.5); /* Cyan shadow */
+  }
+
+  .result-label {
+    color: var(--medium-text); /* Medium text color */
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .results button {
+    margin-top: 20px;
+    font-size: 1.1rem;
+    padding: 15px 30px;
+  }
+
+  .hidden { 
+    display: none !important; 
+  }
+
+  /* === Mushroom Visual Styles === */
+  .mushroom-visual {
+    position: fixed; /* Position relative to the viewport */
+    bottom: 0; /* Start at the bottom */
+    z-index: 500; /* Ensure it's above most UI elements but below modals */
+    pointer-events: none; /* Ignore mouse events so it doesn't interfere with typing */
+    opacity: 0; /* Start hidden */
+    transform: translateY(50px) scale(0.8); /* Initial state: slightly below and smaller */
+    /* --- CHANGE 1: Increased animation duration from 1.5s to 2s --- */
+    animation: mushroomAppear 2s cubic-bezier(0.4, 0, 0.2, 1) forwards; /* Apply animation */
+    /* --- CHANGE 2: Increased base width from 50px to 60px --- */
+    width: 60px; /* Adjusted from 50px */
+    height: auto; /* Maintain aspect ratio */
+  }
+
+  /* Keyframes for the mushroom appearance animation */
+  @keyframes mushroomAppear {
+    0% {
+      opacity: 0;
+      transform: translateY(50px) scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-20px) scale(1.1); /* Bounce effect */
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-80px) scale(0.9); /* Fade out and move up */
+    }
+  }
+  /* === End Mushroom Visual Styles === */
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .logo-container { margin-bottom: 10px; }
+    .fairblock-logo { width: 60px; height: 60px; }
+    h1 { font-size: 2.5rem; }
+    .typing-area { 
+      font-size: 1.4rem; 
+      line-height: 1.8rem; 
+      padding: 20px; 
+      height: 150px;
+    }
+    .controls { gap: 10px; }
+    button { padding: 10px 16px; font-size: 0.9rem; }
+    .results { 
+      min-width: 320px; 
+      padding: 30px 20px;
+    }
+    .results-grid { 
+      grid-template-columns: 1fr; 
+      gap: 15px; 
+    }
+    .result-value { font-size: 2rem; }
+    .stats-bar { 
+      padding: 12px 20px; 
+      font-size: 0.85rem;
+    }
+    /* Adjust mushroom size for smaller screens */
+    .mushroom-visual {
+        width: 50px; /* Adjusted from 40px to match the new base size */
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div class="container">
+  <div class="header">
+    <!-- IMPORTANT: Place your logo.png file in the same directory as this HTML file -->
+    <div class="logo-container">
+        <img src="logo.png" alt="Fairblock Logo" class="fairblock-logo" onerror="this.style.display='none'">
+    </div>
+    <h1>Fairblock Typing Mastery</h1>
+    <p class="subtitle">Master DeFi through typing synergy and growth</p>
+  </div>
+
+  <div class="controls">
+    <button data-time="15" class="time-btn selected">15 sec</button>
+    <button data-time="30" class="time-btn">30 sec</button>
+    <button data-time="60" class="time-btn">60 sec</button>
+    <button id="start-btn">Start Challenge</button>
+  </div>
+
+  <div class="game-container">
+    <div class="progress-container">
+      <div class="progress-bar"></div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-label">Time</div>
+        <div class="stat-value" id="time-display">--</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">WPM</div>
+        <div class="stat-value" id="wpm-display">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-value" id="accuracy-display">100%</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Combo</div>
+        <div class="stat-value combo-indicator" id="combo-display">0</div>
+      </div>
+    </div>
+
+    <div class="typing-area" tabindex="0" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></div>
+  </div>
+</div>
+
+<div class="results-overlay hidden">
+  <div class="results">
+    <h2>Challenge Complete!</h2>
+    <div class="results-grid">
+      <div class="result-item">
+        <div class="result-value" id="final-wpm">0</div>
+        <div class="result-label">Words Per Minute</div>
+      </div>
+      <div class="result-item">
+        <div class="result-value" id="final-accuracy">0%</div>
+        <div class="result-label">Accuracy</div>
+      </div>
+      <div class="result-item">
+        <div class="result-value" id="final-chars">0</div>
+        <div class="result-label">Characters Typed</div>
+      </div>
+      <div class="result-item">
+        <div class="result-value" id="final-combo">0</div>
+        <div class="result-label">Max Combo</div>
+      </div>
+    </div>
+    <button onclick="location.reload()">Try Again</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Text pool updated with Fairblock-related terms, DeFi concepts, and "mushroom style" themes (growth, networks, synergy).
+  const textPool = [
+    "Fairblock is a decentralized finance protocol transforming staking infrastructure.",
+    "Discover innovative ways to maximize yield while ensuring security across diverse networks.",
+    "Join the Fairblock ecosystem to unlock endless possibilities for passive income generation.",
+    "Advanced algorithms power sustainable financial products with optimized risk management.",
+    "Community-driven governance shapes the future direction of Fairblock protocol development.",
+    "Explore liquidity pools with enhanced rewards and minimal fees for all participants.",
+    "Fairblock provides secure and transparent smart contracts audited by leading security firms.",
+    "Build your diversified crypto portfolio with cutting-edge strategies and automated rebalancing.",
+    "Earn consistent passive income through staking and active participation in protocol governance.",
+    "Our protocol prioritizes security, scalability, and user experience above all else.",
+    "Fairblock connects investors, developers, and validators in a unified ecosystem.",
+    "The sleek interface reflects innovation, growth, and financial stability for users.",
+    "Typing practice enhances your understanding of decentralized finance concepts and terminology.",
+    "Focus on accuracy to improve both typing speed and cryptocurrency knowledge.",
+    "This training tool merges education with engaging real-time performance tracking.",
+    "Dive deep into DeFi opportunities with Fairblock's comprehensive suite of tools.",
+    "Smart contracts adapt automatically to changing market conditions and user preferences.",
+    "Secure your digital assets with advanced multi-layered security protocols and insurance.",
+    "Experience the future of finance through innovative decentralized technology solutions.",
+    "Join a thriving community that fosters innovation, transparency, and collaborative growth.",
+    "Trade, stake, and govern with complete confidence using Fairblock's proven infrastructure.",
+    "The Fairblock ecosystem's growth resembles mycelial networks – complex, resilient, and powerful.",
+    "Interconnected protocols create synergy, much like the symbiosis between fungi and trees.",
+    "Strengthen your DeFi presence by typing faster and smarter.",
+    "Decentralization is the bedrock of our growth and resilience.",
+    "Fairblock nurtures organic growth within the digital financial landscape.",
+    "Our network expands like expanding fungi, connecting diverse participants seamlessly.",
+    "Unlock potential through symbiotic relationships in the blockchain space.",
+    "Cultivate your financial future with Fairblock's intelligent platform."
+  ];
+
+  // Game variables
+  const typingArea = document.querySelector('.typing-area');
+  const startBtn = document.getElementById('start-btn');
+  const timeBtns = document.querySelectorAll('.time-btn');
+  const resultsOverlay = document.querySelector('.results-overlay');
+  const progressBar = document.querySelector('.progress-bar');
+  
+  // Display elements
+  const timeDisplay = document.getElementById('time-display');
+  const wpmDisplay = document.getElementById('wpm-display');
+  const accuracyDisplay = document.getElementById('accuracy-display');
+  const comboDisplay = document.getElementById('combo-display');
+  
+  // Game state
+  let timer = null;
+  let timeLimit = 15; // Default time limit
+  let timeLeft = 0; // Time left
+  let isRunning = false; // Game state flag
+  let words = []; // Array of words to type
+  let currentWordIndex = 0; // Index of the current word
+  let currentInput = ''; // User's current input
+  let correctCharsTotal = 0; // Total correct characters (not critically used in current logic)
+  let totalCharsTyped = 0; // Total characters typed
+  let currentCombo = 0; // Current streak of correct words
+  let maxCombo = 0; // Maximum streak achieved
+  let incorrectPresses = 0; // Total incorrect key presses (not critically used in current logic)
+
+  // Mushroom specific variables
+  const activeMushrooms = [];
+  const maxActiveMushrooms = 5; // Limit the number of mushrooms on screen
+  // --- IMPORTANT ---
+  // You need to provide an image file named 'mushroom.png'
+  // and place it in the same directory as this HTML file.
+  // You can also change 'mushroom.png' to another file name or path.
+  const mushroomImageUrl = 'mushroom.png'; 
+  // ---------------
+
+  // Time button handlers
+  timeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (isRunning) return; // Do not change time if game is running
+      timeBtns.forEach(b => b.classList.remove('selected')); // Remove selection from other buttons
+      btn.classList.add('selected'); // Select current button
+      timeLimit = +btn.dataset.time; // Set new time limit
+      timeDisplay.textContent = timeLimit + ' sec'; // Update time display
+    });
+  });
+
+  // Function to get random text
+  function getRandomText() {
+    let combined = '';
+    const minWordsNeeded = 80; // Minimum words needed for the game
+    while (combined.split(' ').length < minWordsNeeded) {
+      combined += ' ' + textPool[Math.floor(Math.random() * textPool.length)];
+    }
+    return combined.trim(); // Remove leading/trailing spaces
+  }
+
+  // Prepare words and reset game variables
+  function prepareWords() {
+    const text = getRandomText();
+    words = text.split(/\s+/).filter(word => word.length > 0); // Split text into words and remove empty strings
+    currentWordIndex = 0; // Reset word index
+    currentInput = ''; // Reset input
+    // Reset all game statistics
+    correctCharsTotal = 0; 
+    totalCharsTyped = 0;
+    currentCombo = 0;
+    maxCombo = 0;
+    incorrectPresses = 0;
+  }
+
+  // Render words on screen
+  function renderWords() {
+    typingArea.innerHTML = ''; // Clear previous content
+    const wordsToDisplayCount = 20; // Number of words to display ahead
+    const visibleWords = words.slice(currentWordIndex, currentWordIndex + wordsToDisplayCount);
+    
+    visibleWords.forEach((word, idx) => {
+      const wordSpan = document.createElement('span');
+      wordSpan.classList.add('word');
+      
+      for (let i = 0; i < word.length; i++) {
+        const charSpan = document.createElement('span');
+        charSpan.textContent = word[i];
+        charSpan.classList.add('char');
+        
+        // Check character status (correct/incorrect)
+        if (idx === 0) { // Only for the current word
+          if (i < currentInput.length) {
+            if (currentInput[i] === word[i]) {
+              charSpan.classList.add('correct'); // Correct character
+            } else {
+              charSpan.classList.add('incorrect'); // Incorrect character
+            }
+          }
+          // Highlight current character
+          if (i === currentInput.length) {
+            charSpan.classList.add('current');
+          }
+        }
+        wordSpan.appendChild(charSpan);
+      }
+      
+      // Add space between words, except for the last visible one
+      if (idx !== visibleWords.length - 1) {
+        wordSpan.appendChild(document.createTextNode(' '));
+      }
+      typingArea.appendChild(wordSpan);
+    });
+  }
+
+  // Update progress bar
+  function updateProgress() {
+    const progress = ((timeLimit - timeLeft) / timeLimit) * 100; // Progress in percentage
+    progressBar.style.width = progress + '%';
+  }
+
+  // Update statistics and display results
+  function updateStats(isFinal = false) {
+    let correctCharsCount = 0;
+    // Count correct characters in completed words
+    for (let i = 0; i < currentWordIndex; i++) {
+      correctCharsCount += words[i].length; 
+    }
+    // Count correct characters in the current word
+    for (let i = 0; i < currentInput.length; i++) {
+      if (currentInput[i] === words[currentWordIndex][i]) {
+        correctCharsCount++;
+      }
+    }
+    
+    const elapsed = timeLimit - timeLeft; // Elapsed time
+    const minutes = elapsed / 60; // Time in minutes
+    // Calculate WPM (Words Per Minute), assuming average word length of 5 characters
+    const wpm = minutes > 0 ? Math.round((correctCharsCount / 5) / minutes) : 0;
+    // Calculate accuracy
+    const accuracy = totalCharsTyped > 0 ? Math.round((correctCharsCount / totalCharsTyped) * 100) : 100;
+
+    // Update displayed statistics
+    timeDisplay.textContent = timeLeft + ' sec';
+    wpmDisplay.textContent = wpm;
+    accuracyDisplay.textContent = accuracy + '%';
+    comboDisplay.textContent = currentCombo;
+
+    // If it's the final update, show the results modal
+    if (isFinal) {
+      document.getElementById('final-wpm').textContent = wpm;
+      document.getElementById('final-accuracy').textContent = accuracy + '%';
+      document.getElementById('final-chars').textContent = totalCharsTyped;
+      document.getElementById('final-combo').textContent = maxCombo;
+      resultsOverlay.classList.remove('hidden'); // Show results modal
+    }
+  }
+
+  // Function to create and display a mushroom visual
+  function createMushroomVisual() {
+    // Limit the number of mushrooms on screen to prevent clutter
+    if (activeMushrooms.length >= maxActiveMushrooms) {
+      // Remove the oldest mushroom if the limit is reached
+      const oldestMushroom = activeMushrooms.shift(); // Get and remove the first element
+      if (oldestMushroom && oldestMushroom.element) {
+        oldestMushroom.element.remove(); // Remove it from the DOM
+      }
+    }
+
+    const mushroomElement = document.createElement('img');
+    mushroomElement.src = mushroomImageUrl; // Use the provided image URL
+    mushroomElement.classList.add('mushroom-visual'); // Add the CSS class for styling and animation
+
+    // Assign a random horizontal position to make them appear across the screen
+    const randomLeft = Math.random() * 90; // Position from 0% to 90% of viewport width
+    mushroomElement.style.left = `${randomLeft}%`;
+
+    // Add the mushroom element to the document body
+    document.body.appendChild(mushroomElement);
+
+    // Store the mushroom element and set a timer to remove it after its animation finishes
+    const mushroomData = {
+      element: mushroomElement,
+      timer: setTimeout(() => {
+        mushroomElement.remove(); // Remove element from DOM
+        // Remove this mushroom from the activeMushrooms array
+        const index = activeMushrooms.findIndex(m => m.element === mushroomElement);
+        if (index > -1) {
+          activeMushrooms.splice(index, 1);
+        }
+      }, 2000) // <-- CHANGE HERE: Increased duration from 1500ms to 2000ms (2 seconds)
+    };
+    activeMushrooms.push(mushroomData); // Add to the list of active mushrooms
+  }
+
+  // Start the game
+  function startGame() {
+    if (isRunning) return; // Prevent re-start
+    
+    isRunning = true;
+    timeLeft = timeLimit; // Reset timer
+    prepareWords(); // Prepare words and reset state
+    renderWords(); // Render words
+    typingArea.focus(); // Set focus to the typing area
+    
+    updateStats(); // Initial stats update
+    updateProgress(); // Initial progress bar update
+    
+    // Start the timer
+    timer = setInterval(() => {
+      timeLeft--;
+      updateProgress(); // Update progress bar every second
+      if (timeLeft <= 0) {
+        finishGame(); // Finish game when time runs out
+      } else {
+        updateStats(); // Update statistics every second
+      }
+    }, 1000);
+  }
+
+  // End the game
+  function finishGame() {
+    clearInterval(timer); // Stop the timer
+    isRunning = false;
+    typingArea.blur(); // Remove focus from typing area
+    updateStats(true); // Final update to show results
+  }
+
+  // Handle user input
+  function handleInput(e) {
+    if (!isRunning) return; // Ignore input if game is not running
+    
+    // Handle character input
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+      const currentWord = words[currentWordIndex]; // Current word
+      totalCharsTyped++; // Increment total characters typed counter
+      
+      // Handle spacebar for word completion or moving to next word
+      if (e.key === ' ') {
+        if (currentInput === currentWord) {
+          // Correct word completion
+          currentCombo++; // Increment combo
+          maxCombo = Math.max(maxCombo, currentCombo); // Update max combo
+          currentWordIndex++; // Move to the next word
+          currentInput = ''; // Reset input for the next word
+          
+          // Trigger the mushroom visual effect upon correct word completion
+          // Use a slight delay to ensure it doesn't visually interfere with the typed letters
+          setTimeout(createMushroomVisual, 50); 
+          
+          // If end of word list is reached, prepare new text
+          if (currentWordIndex >= words.length) {
+            prepareWords(); 
+          }
+        } else {
+          // Incorrect word, reset combo and move to the next word
+          currentCombo = 0;
+          currentWordIndex++;
+          currentInput = '';
+          
+          if (currentWordIndex >= words.length) {
+            prepareWords();
+          }
+        }
+      } else if (currentInput.length < currentWord.length) {
+        // Input within the current word
+        currentInput += e.key;
+        
+        if (e.key === currentWord[currentInput.length - 1]) {
+          // Correct character
+          if (currentCombo === 0) currentCombo = 1; // Start combo if it's the first correct char after error or space
+        } else {
+          // Incorrect character
+          currentCombo = 0; // Reset combo on error
+          incorrectPresses++; // Count incorrect presses
+        }
+      }
+    } else if (e.key === 'Backspace') {
+      // Handle Backspace for correcting input
+      if (currentInput.length > 0) {
+        currentInput = currentInput.slice(0, -1); // Remove last character
+      }
+    } else if (e.key === 'Tab' || e.key === 'Enter') {
+      e.preventDefault(); // Prevent default browser actions for Tab and Enter
+    }
+    
+    renderWords(); // Re-render words to show input status
+    updateStats(); // Update displayed statistics
+  }
+
+  // Event listeners
+  startBtn.addEventListener('click', () => {
+    if (!isRunning) startGame(); // Start game on "Start" button click
+  });
+
+  typingArea.addEventListener('keydown', handleInput); // Handle key presses
+  
+  // Maintain focus on the typing area, refocus if focus is lost during game
+  typingArea.addEventListener('blur', () => {
+    if (isRunning) typingArea.focus();
+  });
+
+  // Initialize displayed statistics on page load
+  timeDisplay.textContent = timeLimit + ' sec';
+  wpmDisplay.textContent = '0';
+  accuracyDisplay.textContent = '100%';
+  comboDisplay.textContent = '0';
+
+  // === Matrix Background ===
+  const canvas = document.getElementById('matrix-canvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width = canvas.width = window.innerWidth; // Canvas width equals window width
+  let height = canvas.height = window.innerHeight; // Canvas height equals window height
+  
+  // Matrix characters, updated with Fairblock terms and crypto symbols, plus growth/network concepts.
+  const matrixChars = "FAIRBLOCK BLOCKCHAIN DeFi STAKING YIELD POOLS TOKENS SECURE GOVERNANCE NETWORK SYNERGY GROWTH 0123456789 ₿ Ξ Ŧ Ð Ł ◊ ∆ ◈ ♦ ⧫";
+  const fontSize = 14; // Font size
+  let columns = Math.floor(width / fontSize); // Number of columns
+  
+  // Array to store drop positions, initialized for each column
+  const drops = Array(columns).fill(0);
+  
+  function drawMatrix() {
+    // Semi-transparent dark blue rectangle for trail effect
+    ctx.fillStyle = 'rgba(0, 26, 51, 0.04)';
+    ctx.fillRect(0, 0, width, height); // Fill the canvas
+    
+    // Set fill color to bright blue/cyan
+    ctx.fillStyle = '#00ffff'; // Bright cyan, similar to the logo's blue accent
+    ctx.font = fontSize + 'px JetBrains Mono, monospace'; // Set font
+    
+    // Draw characters
+    for (let i = 0; i < drops.length; i++) {
+      // Random character from our set
+      const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+      
+      // Draw character
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      
+      // Reset drop to top randomly or when it reaches the bottom
+      // Increased chance of reset for more dynamic falling
+      if (drops[i] * fontSize > height && Math.random() > 0.95) { 
+        drops[i] = 0;
+      }
+      
+      // Move drop down
+      drops[i]++;
+    }
+  }
+  
+  // Start matrix animation
+  setInterval(drawMatrix, 35); // Call draw function every 35 milliseconds
+  
+  // Handle window resize to adjust canvas and columns
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth; // Update canvas width
+    height = canvas.height = window.innerHeight; // Update canvas height
+    
+    // Recalculate columns based on new width
+    const newColumns = Math.floor(width / fontSize);
+    
+    // Adjust drops array if the number of columns has changed
+    if (newColumns > columns) {
+      // Add new empty drops for new columns
+      for (let i = columns; i < newColumns; i++) {
+        drops.push(0);
+      }
+    } else if (newColumns < columns) {
+      // Remove drops for columns that are no longer visible
+      drops.splice(newColumns);
+    }
+    // Update column count for the next draw cycle
+    columns = newColumns; 
+  });
+})();
+</script>
+</body>
+</html>
